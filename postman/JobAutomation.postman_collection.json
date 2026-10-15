@@ -1,0 +1,451 @@
+{
+  "info": {
+    "_postman_id": "c1f83060-e4b5-4b2f-9cb8-028f5262799b",
+    "name": "ApplySmart API Collection",
+    "description": "Comprehensive API suite for ApplySmart: Authentication, Resume Ingestion & Parsing, Target Job Descriptions, ATS Scoring Engine, Kanban Pipeline Tracking, Quartz Reminders, and Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"Password123!\",\n  \"phoneNumber\": \"+1-555-0199\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resumes",
+      "item": [
+        {
+          "name": "List Resumes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/resumes",
+              "host": ["{{baseUrl}}"],
+              "path": ["resumes"]
+            }
+          }
+        },
+        {
+          "name": "Upload Resume (Multipart)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "title",
+                  "value": "Jane Doe - Senior Backend Resume",
+                  "type": "text"
+                },
+                {
+                  "key": "isPrimary",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/resumes/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["resumes", "upload"]
+            }
+          }
+        },
+        {
+          "name": "Parse Resume Text (Preview)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Jane Doe\\nSenior Java Engineer with 6 years experience in Spring Boot, AWS, Docker, and PostgreSQL.\\nEducation: B.S. in Computer Science\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/resumes/parse-text",
+              "host": ["{{baseUrl}}"],
+              "path": ["resumes", "parse-text"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Job Descriptions",
+      "item": [
+        {
+          "name": "Create Job Description",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobTitle\": \"Senior Backend Engineer\",\n  \"companyName\": \"Stripe\",\n  \"location\": \"San Francisco, CA\",\n  \"jobType\": \"FULL_TIME\",\n  \"jobUrl\": \"https://stripe.com/jobs/123\",\n  \"rawContent\": \"Looking for a Senior Backend Engineer. 5+ years of Java and Spring Boot experience. Must know AWS, Docker, and PostgreSQL. Kafka is preferred. Salary: $160,000 - $210,000.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs"]
+            }
+          }
+        },
+        {
+          "name": "List Saved Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs"]
+            }
+          }
+        },
+        {
+          "name": "Parse Job Description Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Netflix seeks a Senior Java Engineer with 5+ years of experience in Spring Boot, Docker, Kubernetes, AWS, and Microservices. Salary: $170k - $220k.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs/parse",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs", "parse"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ATS Matching",
+      "item": [
+        {
+          "name": "Calculate Instant Match",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resumeText\": \"Jane Doe\\nSenior Java Engineer with 6 years experience in Spring Boot, AWS, Docker, Kubernetes, and PostgreSQL.\",\n  \"jobDescriptionText\": \"Senior Backend Engineer at Stripe.\\nRequirements: 5+ years in Java, Spring Boot, AWS, Docker, Kubernetes, and PostgreSQL. Kafka preferred.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matches/calculate",
+              "host": ["{{baseUrl}}"],
+              "path": ["matches", "calculate"]
+            }
+          }
+        },
+        {
+          "name": "Evaluate and Save Match",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matches/evaluate?resumeId=1&jobDescriptionId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["matches", "evaluate"],
+              "query": [
+                {
+                  "key": "resumeId",
+                  "value": "1"
+                },
+                {
+                  "key": "jobDescriptionId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Application Pipeline Tracker",
+      "item": [
+        {
+          "name": "List Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["applications"]
+            }
+          }
+        },
+        {
+          "name": "Create Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Stripe\",\n  \"jobTitle\": \"Senior Backend Engineer\",\n  \"status\": \"APPLIED\",\n  \"location\": \"San Francisco, CA\",\n  \"salary\": \"$190,000\",\n  \"appliedDate\": \"2026-10-15\",\n  \"notes\": \"Submitted tailored resume via referral.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["applications"]
+            }
+          }
+        },
+        {
+          "name": "Update Status Stage",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INTERVIEWING\",\n  \"notes\": \"Recruiter round passed; system architecture interview scheduled.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/applications/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["applications", "1", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reminders & Alerts",
+      "item": [
+        {
+          "name": "List Reminders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reminders",
+              "host": ["{{baseUrl}}"],
+              "path": ["reminders"]
+            }
+          }
+        },
+        {
+          "name": "Complete Reminder",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reminders/1/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["reminders", "1", "complete"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Analytics",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Get Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
