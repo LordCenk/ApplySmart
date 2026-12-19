@@ -1,5 +1,5 @@
 # ApplySmart 🎯
-### AI-Powered Job Search Automation & ATS Optimization Platform
+### AI-Powered Job Search Automation & ATS Optimization Platform(Built in Java)
 
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen.svg?logo=springboot)](https://spring.io/projects/spring-boot)
 [![Java](https://img.shields.io/badge/Java-17-orange.svg?logo=openjdk)](https://www.oracle.com/java/)
